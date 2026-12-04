@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 from collections import defaultdict
+from collections.abc import Callable, Hashable
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
@@ -58,7 +59,7 @@ def to_line(doc: dict[str, Any]) -> str:
     return "\t".join([str(doc["cellid"]), str(ms), str(doc["countrycode"]), *fields]) + "\n"
 
 
-def expected_sums(docs: list[dict[str, Any]], key) -> dict[Any, dict[str, float]]:
+def expected_sums(docs: list[dict[str, Any]], key: Callable[[dict[str, Any]], Hashable]) -> dict[Any, dict[str, float]]:
     """Agregación de referencia hecha en Python puro."""
     acc: dict[Any, dict[str, float]] = defaultdict(lambda: dict.fromkeys((*ACTIVITY_FIELDS, "registros"), 0.0))
     for doc in docs:

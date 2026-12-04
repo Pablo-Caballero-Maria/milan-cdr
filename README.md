@@ -196,10 +196,15 @@ mismos diccionarios que en `mongosh`.
 
 ```bash
 uv run ruff check . && uv run ruff format --check .   # lint + formato
-uv run ty check                                        # tipos
+uv run ty check                                        # tipos (ty 1.1)
 uv run pytest --cov                                    # tests (+ doctests) con cobertura
 uv build                                               # wheel y sdist en dist/
 ```
+
+Los tipos se comprueban con [ty](https://docs.astral.sh/ty/) con el mismo perfil que los demás proyectos con
+Python: sus reglas de serie más `missing-type-argument`, `possibly-missing-attribute`, `possibly-missing-import`,
+`possibly-unresolved-reference` y `disjoint-cast`, con los avisos como errores (`[tool.ty]` en `pyproject.toml`).
+Ruff (`ANN`) exige anotar todas las firmas, también las de los tests.
 
 Los tests de integración (`-m mongo`) crean una base de datos temporal con una semana sintética,
 ejecutan cada pipeline y comparan el resultado con la misma agregación hecha en Python. Si no hay

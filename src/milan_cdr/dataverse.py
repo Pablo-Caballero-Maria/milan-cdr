@@ -18,6 +18,7 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
+from typing import Any
 
 import httpx
 
@@ -39,7 +40,7 @@ class DataFile:
     day: date
 
 
-def parse_file_listing(dataset_json: dict) -> list[DataFile]:
+def parse_file_listing(dataset_json: dict[str, Any]) -> list[DataFile]:
     """Extrae los ficheros diarios del JSON devuelto por la API de datasets."""
     files: list[DataFile] = []
     for entry in dataset_json["data"]["latestVersion"]["files"]:

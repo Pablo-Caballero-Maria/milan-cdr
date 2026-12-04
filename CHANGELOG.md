@@ -7,6 +7,14 @@ repositorio.
 
 ## [Sin publicar]
 
+### Cambiado
+
+- **Tipos con ty 1.1 y el mismo perfil que los demás proyectos con Python**: `[tool.ty.rules]` añade a las reglas
+  de serie `missing-type-argument`, `possibly-missing-attribute`, `possibly-missing-import`,
+  `possibly-unresolved-reference` y `disjoint-cast`, y los avisos cuentan como errores. Ruff (`ANN`) exige anotar
+  todas las firmas: los tests anotan sus *fixtures* y parámetros, y los de integración comprueban que `find_one`
+  encuentra el documento antes de leerlo. CI muestra los diagnósticos de ty como anotaciones del *pull request*.
+
 ## [1.1.0] - 2026-11-22
 
 ### Añadido

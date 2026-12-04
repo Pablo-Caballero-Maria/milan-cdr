@@ -24,7 +24,7 @@ dev = [
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
     "ruff>=0.17.5",
-    "ty>=0.0.101",
+    "ty>=1.1.0",
 ]
 
 [project.scripts]
@@ -38,12 +38,14 @@ src = ["src", "tests"]
 [tool.ruff.lint]
 select = [
     "E", "W", "F", "I", "B", "UP", "SIM", "C4", "PT", "RUF", "N", "D", "PL", "PTH", "RET", "ARG", "TC", "PERF",
+    "ANN",                 # anotaciones en todas las firmas (tests incluidos): ty comprueba los tipos
 ]
 ignore = [
     "D203", "D213",        # estilo de docstrings incompatible con D211/D212
     "D105", "D107",        # métodos mágicos / __init__
     "PLR0913",             # funciones con muchos argumentos (CLI)
     "PLR2004",             # constantes "mágicas" en tests y umbrales
+    "ANN401",              # Any explícito: documentos de MongoDB y JSON sin esquema
     "RUF001", "RUF002", "RUF003",  # caracteres unicode ambiguos (texto en español)
     "TC001", "TC002", "TC003",     # imports solo de tipos: se prefiere claridad
 ]
@@ -61,6 +63,17 @@ docstring-code-format = true
 
 [tool.ty.environment]
 python-version = "3.14"
+
+# El mismo perfil de ty en todos los proyectos con Python: sus reglas de serie y, además, estas.
+[tool.ty.rules]
+missing-type-argument = "error"          # list, dict, MongoClient… siempre con sus parámetros
+possibly-missing-attribute = "error"
+possibly-missing-import = "error"
+possibly-unresolved-reference = "error"
+disjoint-cast = "error"
+
+[tool.ty.terminal]
+error-on-warning = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests", "src"]

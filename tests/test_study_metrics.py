@@ -1,15 +1,17 @@
 """Tests de las métricas del apartado 8 (cálculo puro en Python)."""
 
+from typing import Any
+
 import pytest
 
 from milan_cdr.study import mix_metrics, profile_metrics, split_profiles
 
 
-def _daily(values):
+def _daily(values: list[float]) -> list[dict[str, Any]]:
     return [{"_id": {"dia_semana": i + 1}, "total": v} for i, v in enumerate(values)]
 
 
-def test_profile_metrics_peak_valley_and_weekend_ratio():
+def test_profile_metrics_peak_valley_and_weekend_ratio() -> None:
     weekday = [1.0] * 24
     weekday[18] = 10.0
     weekday[4] = 0.5
@@ -24,14 +26,14 @@ def test_profile_metrics_peak_valley_and_weekend_ratio():
     assert 0 < metrics["pct_noche"] < 100
 
 
-def test_profile_metrics_flat_day():
+def test_profile_metrics_flat_day() -> None:
     flat = [2.0] * 24
     metrics = profile_metrics(flat, flat, _daily([1] * 7))
     assert metrics["pct_noche"] == pytest.approx(100 * 6 / 24)
     assert metrics["pico_valle"] == pytest.approx(1.0)
 
 
-def test_mix_metrics():
+def test_mix_metrics() -> None:
     totals = {"total": 200.0, "sms": 20.0, "llamadas": 30.0, "internet": 150.0, "total_extranjero": 10.0}
     mix = mix_metrics(totals)
     assert mix == {
@@ -43,8 +45,8 @@ def test_mix_metrics():
     }
 
 
-def test_split_profiles():
-    def row(weekend, hour, value):
+def test_split_profiles() -> None:
+    def row(weekend: bool, hour: int, value: float) -> dict[str, Any]:
         key = {"cellid": 1, "fin_de_semana": weekend, "hora_dia": hour}
         return {"_id": key, "total": value, "sms": 0, "llamadas": 0, "internet": value}
 
@@ -55,7 +57,7 @@ def test_split_profiles():
     assert profiles[(1, True)]["total"][4] == 0.0
 
 
-def test_city_daily_divides_by_cells_and_groups_by_weekday():
+def test_city_daily_divides_by_cells_and_groups_by_weekday() -> None:
     from datetime import datetime
     from zoneinfo import ZoneInfo
 

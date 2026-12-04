@@ -1,6 +1,7 @@
 """El esquema tipado (documents.py) y las etapas tipadas de los pipelines."""
 
-from typing import get_type_hints
+from pathlib import Path
+from typing import Any, get_type_hints
 
 import pytest
 from pymongo import MongoClient
@@ -9,6 +10,7 @@ from milan_cdr import pipelines as pl
 from milan_cdr.config import ACTIVITY_FIELDS, Settings
 from milan_cdr.documents import CDRDocument, CellDocument, CellHourDocument, collections
 from milan_cdr.parsing import parse_line
+from milan_cdr.pipelines import Pipeline
 
 STAGE_OPERATORS = {
     "$match",
@@ -23,7 +25,7 @@ STAGE_OPERATORS = {
 }
 
 
-def test_cdr_documents_have_the_declared_fields():
+def test_cdr_documents_have_the_declared_fields() -> None:
     doc = parse_line("1\t1385938800000\t39\t0.5\t\t1\t\t12.3")
     hints = get_type_hints(CDRDocument)
     assert set(doc) <= set(hints)
@@ -31,14 +33,14 @@ def test_cdr_documents_have_the_declared_fields():
     assert CDRDocument.__required_keys__ == {"cellid", "time", "countrycode"}  # the rest only if present
 
 
-def test_derived_documents_have_every_total():
+def test_derived_documents_have_every_total() -> None:
     for doc_type in (CellDocument, CellHourDocument):
         assert {*ACTIVITY_FIELDS, "sms", "llamadas", "sms_llamadas", "total"} <= set(get_type_hints(doc_type))
 
 
-def test_collections_are_the_configured_ones(tmp_path):
+def test_collections_are_the_configured_ones(tmp_path: Path) -> None:
     settings = Settings(results_dir=tmp_path)
-    client: MongoClient = MongoClient(connect=False)
+    client: MongoClient[dict[str, Any]] = MongoClient(connect=False)
     try:
         c = collections(client[settings.db_name], settings)
         assert (c.cdr.name, c.cells.name, c.cell_hours.name) == (
@@ -65,7 +67,7 @@ def test_collections_are_the_configured_ones(tmp_path):
         pl.city_series(),
     ],
 )
-def test_every_stage_is_one_known_operator(pipeline):
+def test_every_stage_is_one_known_operator(pipeline: Pipeline) -> None:
     for stage in pipeline:
         assert len(stage) == 1
         assert next(iter(stage)) in STAGE_OPERATORS

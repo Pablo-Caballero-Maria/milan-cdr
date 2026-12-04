@@ -30,7 +30,7 @@ jobs:
       - name: Ruff (formato)
         run: uv run ruff format --check .
       - name: ty (tipos)
-        run: uv run ty check
+        run: uv run ty check --output-format=github
 
   tests:
     name: Tests y cobertura

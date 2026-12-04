@@ -483,7 +483,7 @@ def save_figures(figures: Mapping[str, go.Figure], out_dir: Path) -> dict[str, P
     """
     out_dir.mkdir(parents=True, exist_ok=True)
     paths = {name: out_dir / f"{FILE_NAMES.get(name, name)}.png" for name in figures}
-    figs: list[dict | go.Figure] = list(figures.values())
+    figs: list[dict[str, Any] | go.Figure] = list(figures.values())
     files: list[str | Path] = list(paths.values())
     # write_images no toma el tamaño del layout de cada figura: se pasa explícito.
     pio.write_images(

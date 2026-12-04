@@ -19,21 +19,21 @@ from milan_cdr.countries import country_name, lookup
         (7701, "Kazajistán"),
     ],
 )
-def test_known_codes(code, name):
+def test_known_codes(code: int, name: str) -> None:
     assert country_name(code) == name
 
 
-def test_unknown_and_unassigned():
+def test_unknown_and_unassigned() -> None:
     assert lookup(0).region is None
     assert "Desconocido" in lookup(0).name
     assert lookup(999).region is None
 
 
-def test_non_geographic():
+def test_non_geographic() -> None:
     assert lookup(882).region == "001"
 
 
-def test_is_foreign():
+def test_is_foreign() -> None:
     assert not lookup(39).is_foreign
     assert not lookup(0).is_foreign
     assert lookup(33).is_foreign

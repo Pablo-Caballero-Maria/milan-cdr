@@ -1,16 +1,19 @@
 import json
 from datetime import date
 from pathlib import Path
+from typing import Any
 
 import httpx
 import pytest
 
 from milan_cdr.dataverse import DataFile, DataverseClient, parse_file_listing, select_days
 
+type ClientAndRequests = tuple[DataverseClient, list[httpx.Request]]
+
 CONTENT = b"1\t1385938800000\t39\t0.1\t\t\t\t\n"
 
 
-def _listing() -> dict:
+def _listing() -> dict[str, Any]:
     files = [
         {"dataFile": {"id": 10 + i, "filename": f"sms-call-internet-mi-2013-12-0{i}.txt", "filesize": len(CONTENT)}}
         for i in range(1, 10)
@@ -35,19 +38,19 @@ def _transport(seen: list[httpx.Request]) -> httpx.MockTransport:
 
 
 @pytest.fixture
-def client_and_requests():
+def client_and_requests() -> ClientAndRequests:
     seen: list[httpx.Request] = []
     http = httpx.Client(base_url="https://dv.test", transport=_transport(seen))
     return DataverseClient(email="alumno@example.org", client=http), seen
 
 
-def test_parse_listing_ignores_non_daily_files():
+def test_parse_listing_ignores_non_daily_files() -> None:
     files = parse_file_listing(_listing())
     assert len(files) == 9
     assert files[0] == DataFile(11, "sms-call-internet-mi-2013-12-01.txt", len(CONTENT), date(2013, 12, 1))
 
 
-def test_select_days():
+def test_select_days() -> None:
     files = parse_file_listing(_listing())
     selected = select_days(files, [date(2013, 12, 2), date(2013, 12, 3)])
     assert [f.file_id for f in selected] == [12, 13]
@@ -55,7 +58,7 @@ def test_select_days():
         select_days(files, [date(2014, 1, 5)])
 
 
-def test_download_sends_guestbook_and_writes_file(tmp_path: Path, client_and_requests):
+def test_download_sends_guestbook_and_writes_file(tmp_path: Path, client_and_requests: ClientAndRequests) -> None:
     client, seen = client_and_requests
     data_file = client.list_files()[1]
     path = client.download(data_file, tmp_path)
@@ -65,7 +68,7 @@ def test_download_sends_guestbook_and_writes_file(tmp_path: Path, client_and_req
     assert not list(tmp_path.glob("*.part"))
 
 
-def test_download_skips_existing(tmp_path: Path, client_and_requests):
+def test_download_skips_existing(tmp_path: Path, client_and_requests: ClientAndRequests) -> None:
     client, seen = client_and_requests
     data_file = client.list_files()[0]
     (tmp_path / data_file.filename).write_bytes(CONTENT)
@@ -74,7 +77,7 @@ def test_download_skips_existing(tmp_path: Path, client_and_requests):
     assert seen == []
 
 
-def test_download_detects_truncated_file(tmp_path: Path, client_and_requests):
+def test_download_detects_truncated_file(tmp_path: Path, client_and_requests: ClientAndRequests) -> None:
     client, _ = client_and_requests
     good = client.list_files()[0]
     wrong = DataFile(good.file_id, good.filename, good.size + 1, good.day)
