@@ -52,7 +52,7 @@ ignore = [
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["D", "PLR2004", "ARG", "PLC0415"]
-# Imports perezosos en la CLI: `milan-cdr --help` no carga pymongo ni matplotlib.
+# Imports perezosos en la CLI: `milan-cdr --help` no carga pymongo ni Plotly.
 "src/milan_cdr/cli.py" = ["PLC0415"]
 
 [tool.ruff.lint.pydocstyle]
